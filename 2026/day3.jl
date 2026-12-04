@@ -33,3 +33,36 @@ function part1(; BOXES = BOXES)::Int
     return squares
 end
 println("The answer for part 1 is ", part1())
+
+function distance(a::Complex, b::Complex)
+    return abs(a - b)
+end
+
+function part2(; BOXES=BOXES)::Int
+    squares = 0
+    bigset = Set{Vector{Complex}}()
+    for a::Int in eachindex(BOXES)
+        for b::Int in eachindex(BOXES)[a:end]
+            a == b && continue
+            A, B = BOXES[a], BOXES[b]
+            for i in (+, -)
+                z, y = i(A, (A - B)im), i(B, (A - B)im)
+                if z in BOXES && y in BOXES
+                    if distance(z, A) == distance(y, B) == distance(A, B)
+                        if sort([A, B, z, y], by=hash) in bigset
+                            continue
+                        else
+                            squares += 1
+                            push!(bigset, sort([A, B, z, y], by=hash))
+                            #println("$squares ->   $A  $B  $z  $y",)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return squares
+end
+
+
+println("The answer for part 2 is ", part2())

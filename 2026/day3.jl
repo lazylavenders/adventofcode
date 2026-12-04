@@ -1,3 +1,4 @@
+@time begin
 const inpstr = read("day3.txt", String) |> chomp
 const mat = split.(split(inpstr, '\n'), "")
 const n = mat |> length |> floor
@@ -38,31 +39,22 @@ function distance(a::Complex, b::Complex)
     return abs(a - b)
 end
 
-function part2(; BOXES=BOXES)::Int
-    squares = 0
-    bigset = Set{Vector{Complex}}()
-    for a::Int in eachindex(BOXES)
-        for b::Int in eachindex(BOXES)[a:end]
-            a == b && continue
-            A, B = BOXES[a], BOXES[b]
+function part2()
+    squares::Int = 0
+    pts = Set(BOXES)
+    for a in 1: length(BOXES) - 1
+        A::Complex = BOXES[a]
+        for B::Complex in BOXES[a + 1:end]
+            A == B && continue
             for i in (+, -)
                 z, y = i(A, (A - B)im), i(B, (A - B)im)
-                if z in BOXES && y in BOXES
-                    if distance(z, A) == distance(y, B) == distance(A, B)
-                        if sort([A, B, z, y], by=hash) in bigset
-                            continue
-                        else
-                            squares += 1
-                            push!(bigset, sort([A, B, z, y], by=hash))
-                            #println("$squares ->   $A  $B  $z  $y",)
-                        end
-                    end
+                if z in pts && y in pts
+                    squares += 1
                 end
             end
         end
     end
-    return squares
+    return round(Int, squares / 4)
 end
 
-
-println("The answer for part 2 is ", part2())
+println("The answer for part 2 is ", part2()) end
